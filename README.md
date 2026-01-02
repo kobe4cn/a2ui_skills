@@ -70,14 +70,21 @@ Skill 会在检测到以下关键词时激活：
 ├── SKILL.md                    # 核心指令
 ├── README.md                   # 本文件
 ├── reference/
-│   ├── components.md           # 组件详细参考
+│   ├── components.md           # 组件详细参考（含 weight 属性）
 │   ├── data-binding.md         # 数据绑定指南
-│   ├── api-integration.md      # API 集成说明
-│   └── schema.md               # JSON Schema 参考
+│   ├── api-integration.md      # API 集成说明（含传输层选项）
+│   ├── schema.md               # JSON Schema 参考
+│   ├── catalog-negotiation.md  # Catalog 协商机制
+│   ├── surfaces.md             # 多 Surface 管理
+│   ├── streaming.md            # 流式渲染优化
+│   └── agent-prompting.md      # LLM Agent 开发指南
 └── examples/
     ├── form.md                 # 表单示例
     ├── list.md                 # 列表示例
-    └── modal.md                # 模态框示例
+    ├── modal.md                # 模态框示例
+    ├── booking-flow.md         # 完整业务流程示例
+    ├── multi-surface.md        # 多 Surface 示例
+    └── streaming.md            # 流式渲染示例
 ```
 
 ## 支持的组件
@@ -149,12 +156,75 @@ Skill 会在检测到以下关键词时激活：
 }
 ```
 
+## 高级主题
+
+### Styles 配置
+
+在 `beginRendering` 中自定义外观：
+
+```json
+{"beginRendering": {
+  "surfaceId": "main",
+  "root": "root",
+  "styles": {
+    "font": "Roboto",
+    "primaryColor": "#1976D2"
+  }
+}}
+```
+
+### Flex 布局权重
+
+使用 `weight` 属性控制子组件比例：
+
+```json
+{"id": "sidebar", "weight": 1, "component": {"Column": {...}}},
+{"id": "content", "weight": 3, "component": {"Column": {...}}}
+```
+
+### 流式渲染
+
+支持三种渐进式渲染策略：
+1. **Skeleton First** - 先发送骨架，再填充数据
+2. **Incremental Components** - 逐步添加组件
+3. **Data Streaming** - 组件固定，只更新数据
+
+详见 `reference/streaming.md` 和 `examples/streaming.md`。
+
+### 多 Surface 架构
+
+同时管理多个独立的 UI 区域：
+
+```jsonl
+{"beginRendering": {"surfaceId": "sidebar", "root": "nav"}}
+{"beginRendering": {"surfaceId": "main", "root": "content"}}
+{"beginRendering": {"surfaceId": "modal-add", "root": "form"}}
+```
+
+详见 `reference/surfaces.md` 和 `examples/multi-surface.md`。
+
+### Agent 开发
+
+使用 `---a2ui_JSON---` 分隔符集成 LLM Agent：
+
+```
+Here are some restaurants near you!
+
+---a2ui_JSON---
+
+[{"surfaceUpdate": {...}}, {"beginRendering": {...}}]
+```
+
+详见 `reference/agent-prompting.md`。
+
 ## 最佳实践
 
 1. **使用唯一 ID**：每个组件需要唯一的 id
 2. **扁平结构**：使用 ID 引用而非嵌套
 3. **分离数据**：UI 结构和数据分开管理
 4. **路径规范**：使用 JSON Pointer 格式（如 `/user/profile/name`）
+5. **及时清理**：流程结束时使用 `deleteSurface` 清理
+6. **渐进渲染**：尽早发送 `beginRendering`，数据可后续更新
 
 ## 常见问题
 

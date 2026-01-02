@@ -91,6 +91,25 @@ Only ONE value type per entry:
 }
 ```
 
+### Styles Object
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `font` | string | Primary font family (e.g., "Roboto", "Open Sans") |
+| `primaryColor` | string | Theme color in hex format `#RRGGBB` (e.g., "#1976D2") |
+
+```json
+// Example with styles
+{"beginRendering": {
+  "surfaceId": "main",
+  "root": "root",
+  "styles": {
+    "font": "Inter",
+    "primaryColor": "#6200EE"
+  }
+}}
+```
+
 ## deleteSurface Schema
 
 ```json
@@ -189,14 +208,22 @@ Used by Button component:
 ```json
 {
   "error": {
-    "type": "string",
-    "message": "string",
-    "surfaceId": "string",
-    "componentId": "string",
-    "timestamp": "string"
+    "type": "string (required)",
+    "message": "string (required)",
+    "surfaceId": "string (optional)",
+    "componentId": "string (optional)",
+    "timestamp": "string (required, ISO 8601)"
   }
 }
 ```
+
+| Property | Type | Required | Description |
+|----------|------|----------|-------------|
+| `type` | string | Yes | Error type: `RENDER_ERROR`, `VALIDATION_ERROR`, `REFERENCE_ERROR`, `CATALOG_ERROR`, `DATA_BINDING_ERROR` |
+| `message` | string | Yes | Human-readable error description |
+| `surfaceId` | string | No | Surface where error occurred |
+| `componentId` | string | No | Component that caused the error |
+| `timestamp` | string | Yes | ISO 8601 timestamp |
 
 ## Complete Message Example
 

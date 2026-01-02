@@ -2,6 +2,24 @@
 
 Complete reference for all 16 components in the A2UI 0.8 Standard Catalog.
 
+## Component Weight (Flex Layout)
+
+Components inside Row/Column can use `weight` for flex-based sizing:
+
+```json
+{"surfaceUpdate": {"surfaceId": "main", "components": [
+  {"id": "layout", "component": {"Row": {"children": {"explicitList": ["sidebar", "content"]}}}},
+  {"id": "sidebar", "weight": 1, "component": {"Column": {"children": {"explicitList": ["nav"]}}}},
+  {"id": "content", "weight": 3, "component": {"Column": {"children": {"explicitList": ["main_area"]}}}}
+]}}
+```
+
+In this example, `sidebar` takes 1/4 (25%) and `content` takes 3/4 (75%) of the available width.
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `weight` | number | Flex weight for proportional sizing within Row/Column |
+
 ## Layout Components
 
 ### Row
@@ -117,17 +135,29 @@ Visual separator line.
 
 ### Text
 
-Text display component.
+Text display component with simple Markdown support.
 
 | Property | Type | Required | Description |
 |----------|------|----------|-------------|
-| `text` | BoundValue | Yes | Text content |
+| `text` | BoundValue | Yes | Text content (supports simple Markdown) |
 | `usageHint` | string | No | Style hint: `h1`, `h2`, `h3`, `h4`, `h5`, `caption`, `body` |
+
+**Markdown Support:**
+The Text component supports simple Markdown formatting:
+- `**bold**` → **bold**
+- `*italic*` → *italic*
+- `[link text](url)` → clickable link
+- `` `code` `` → inline code
 
 ```json
 {"id": "page_title", "component": {"Text": {
   "text": {"literalString": "Welcome"},
   "usageHint": "h1"
+}}}
+
+// With Markdown
+{"id": "description", "component": {"Text": {
+  "text": {"literalString": "Visit our **website** for [more info](https://example.com)"}
 }}}
 ```
 

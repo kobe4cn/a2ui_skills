@@ -113,6 +113,75 @@ Clients can report errors via the `error` message:
 }
 ```
 
+### Error Types
+
+| Type | Description |
+|------|-------------|
+| `RENDER_ERROR` | Component rendering failed |
+| `VALIDATION_ERROR` | Invalid component structure or data |
+| `REFERENCE_ERROR` | Missing component or data reference |
+| `CATALOG_ERROR` | Unknown component type or catalog mismatch |
+| `DATA_BINDING_ERROR` | Failed to resolve data path |
+
+### Agent Error Handling
+
+```python
+async def handle_client_error(error: dict):
+    error_type = error.get("type")
+    component_id = error.get("componentId")
+
+    if error_type == "RENDER_ERROR":
+        # Send fallback UI
+        yield {"surfaceUpdate": {"surfaceId": error["surfaceId"], "components": [
+            {"id": "error_msg", "component": {"Text": {
+                "text": {"literalString": "Something went wrong. Please try again."}
+            }}}
+        ]}}
+        yield {"beginRendering": {"surfaceId": error["surfaceId"], "root": "error_msg"}}
+```
+
+## Transport Options
+
+A2UI supports multiple transport mechanisms:
+
+| Transport | Direction | Use Case |
+|-----------|-----------|----------|
+| **SSE (Server-Sent Events)** | Server → Client | Web streaming, simple setup |
+| **WebSockets** | Bidirectional | Real-time apps, low latency |
+| **A2A Protocol** | Bidirectional | Multi-agent systems |
+| **AG UI** | Bidirectional | React integration |
+
+### SSE Example
+
+```javascript
+const eventSource = new EventSource('/a2ui-stream');
+eventSource.onmessage = (event) => {
+  const message = JSON.parse(event.data);
+  processA2UIMessage(message);
+};
+```
+
+### WebSocket Example
+
+```javascript
+const ws = new WebSocket('wss://agent.example.com/a2ui');
+ws.onmessage = (event) => {
+  const message = JSON.parse(event.data);
+  processA2UIMessage(message);
+};
+
+// Send user action
+ws.send(JSON.stringify({
+  userAction: {
+    name: "submit_form",
+    surfaceId: "main",
+    sourceComponentId: "submit_btn",
+    timestamp: new Date().toISOString(),
+    context: { email: "user@example.com" }
+  }
+}));
+```
+
 ## A2A Protocol Integration
 
 A2UI is commonly used with the A2A (Agent-to-Agent) protocol for agent communication.

@@ -11,6 +11,8 @@ This skill helps you generate A2UI (Agent to UI) protocol compliant code for bui
 
 This skill targets **A2UI Protocol v0.8** (Stable Release).
 
+Standard Catalog ID: `https://github.com/google/A2UI/blob/main/specification/0.8/json/standard_catalog_definition.json`
+
 ## Core Concepts
 
 ### 1. Message Types
@@ -51,6 +53,26 @@ Three patterns for binding values:
 {"path": "/form/email", "literalString": "user@example.com"}
 ```
 
+### 4. Styles Configuration
+
+Customize appearance in `beginRendering`:
+
+```json
+{"beginRendering": {
+  "surfaceId": "main",
+  "root": "root",
+  "styles": {
+    "font": "Roboto",
+    "primaryColor": "#1976D2"
+  }
+}}
+```
+
+| Property | Description |
+|----------|-------------|
+| `font` | Primary font family |
+| `primaryColor` | Theme color (hex format `#RRGGBB`) |
+
 ## Standard Catalog Components
 
 ### Layout Components
@@ -63,7 +85,7 @@ Three patterns for binding values:
 - `Divider` - Separator with `axis` (horizontal/vertical)
 
 ### Display Components
-- `Text` - Text display with `usageHint` (h1-h5, caption, body)
+- `Text` - Text display with `usageHint` (h1-h5, caption, body). Supports simple Markdown.
 - `Image` - Image with `url`, `fit`, `usageHint`
 - `Icon` - Icon from standard set (see [components reference](reference/components.md))
 - `Video` - Video player with `url`
@@ -76,6 +98,15 @@ Three patterns for binding values:
 - `DateTimeInput` - Date/time picker with `enableDate`/`enableTime`
 - `MultipleChoice` - Selection with `options` and `maxAllowedSelections`
 - `Slider` - Range input with `minValue`/`maxValue`
+
+### Component Weight
+
+Use `weight` on components inside Row/Column for flex layout:
+
+```json
+{"id": "sidebar", "weight": 1, "component": {"Column": {...}}},
+{"id": "main", "weight": 3, "component": {"Column": {...}}}
+```
 
 ## Generating A2UI Messages
 
@@ -100,9 +131,11 @@ Three patterns for binding values:
 {"beginRendering": {"surfaceId": "booking", "root": "root"}}
 ```
 
-## User Actions
+## Event Handling
 
-When a user interacts with a component (e.g., clicks a button), the client sends a `userAction`:
+### User Actions
+
+When a user interacts (e.g., clicks a button), the client sends `userAction`:
 
 ```json
 {
@@ -111,15 +144,26 @@ When a user interacts with a component (e.g., clicks a button), the client sends
     "surfaceId": "booking",
     "sourceComponentId": "submit_btn",
     "timestamp": "2025-01-01T10:00:00Z",
-    "context": {
-      "name": "John Doe",
-      "date": "2025-01-15"
-    }
+    "context": {"name": "John Doe", "date": "2025-01-15"}
   }
 }
 ```
 
-The `context` is populated by resolving all `BoundValue` paths from the action definition.
+### Error Reporting
+
+Clients report errors via `error` message:
+
+```json
+{
+  "error": {
+    "type": "RENDER_ERROR",
+    "message": "Component 'user_card' references missing child",
+    "surfaceId": "main",
+    "componentId": "user_card",
+    "timestamp": "2025-01-01T10:30:05Z"
+  }
+}
+```
 
 ## Best Practices
 
@@ -127,18 +171,31 @@ The `context` is populated by resolving all `BoundValue` paths from the action d
 2. **Flat Structure**: Use ID references for parent-child relationships
 3. **Data Separation**: Keep UI structure in `surfaceUpdate`, dynamic values in `dataModelUpdate`
 4. **Path Convention**: Use JSON Pointer format for paths (e.g., `/user/profile/name`)
-5. **Progressive Rendering**: Send `beginRendering` only after essential components are defined
+5. **Progressive Rendering**: Send `beginRendering` after essential components are defined
+6. **Clean up surfaces**: Use `deleteSurface` when flows complete
 
 ## Reference Documentation
 
-For detailed information, see:
+### Core References
 - [Component Reference](reference/components.md) - All 16 components with properties
 - [Data Binding Guide](reference/data-binding.md) - BoundValue patterns and templates
 - [API Integration](reference/api-integration.md) - Event handling and backend connection
 - [Schema Reference](reference/schema.md) - JSON Schema for validation
 
+### Advanced Topics
+- [Catalog Negotiation](reference/catalog-negotiation.md) - Multi-catalog support
+- [Surface Management](reference/surfaces.md) - Multiple UI regions
+- [Streaming & Performance](reference/streaming.md) - Progressive rendering
+- [Agent Prompting](reference/agent-prompting.md) - LLM integration
+
 ## Examples
 
+### Basic Patterns
 - [Form Example](examples/form.md) - Registration and booking forms
 - [List Example](examples/list.md) - Dynamic lists with templates
 - [Modal Example](examples/modal.md) - Dialog and popup patterns
+
+### Advanced Patterns
+- [Booking Flow](examples/booking-flow.md) - End-to-end business flow
+- [Multi-Surface](examples/multi-surface.md) - Multiple UI regions
+- [Streaming](examples/streaming.md) - Progressive rendering
